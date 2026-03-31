@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAIN | COMMAND CENTER</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600;900&family=Syncopate:wght@700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --p: #ff0055;
+            --bg: #050103;
+            --glass: rgba(15, 2, 8, 0.95);
+            --border: rgba(255, 0, 85, 0.2);
+        }
+
+        body {
+            background: var(--bg);
+            color: #fff;
+            font-family: 'Outfit';
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #gate {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        #admin-app {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            height: 100vh;
+        }
+
+        aside {
+            background: #000;
+            border-right: 1px solid var(--border);
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        main {
+            padding: 35px;
+            overflow-y: auto;
+            background: radial-gradient(circle at top right, rgba(255, 0, 85, 0.07), transparent);
+        }
+
+        .nav-btn {
+            padding: 15px;
+            border-radius: 12px;
+            color: #444;
+            cursor: pointer;
+            margin-bottom: 10px;
+            font-weight: 700;
+            font-size: 13px;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-btn:hover {
+            color: #888;
+        }
+
+        .nav-btn.active {
+            background: var(--p);
+            color: #fff;
+            box-shadow: 0 10px 20px rgba(255, 0, 85, 0.2);
+        }
+
+        .box {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .app-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: 180px 1fr auto;
+            gap: 25px;
+            transition: 0.3s;
+        }
+
+        .app-img {
+            width: 180px;
+            height: 120px;
+            border-radius: 15px;
+            object-fit: cover;
+            cursor: zoom-in;
+            border: 1px solid #222;
+        }
+
+        .detail-item {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 12px;
+            border-radius: 12px;
+            margin-top: 10px;
+            font-size: 13px;
+            border-left: 3px solid var(--p);
+        }
+
+        .pro-in {
+            width: 100%;
+            padding: 12px;
+            background: #000;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: #fff;
+            margin-bottom: 15px;
+            outline: none;
+        }
+
+        .cyber-btn {
+            padding: 12px;
+            background: var(--p);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: 'Syncopate';
+            font-size: 9px;
+            font-weight: 900;
+            transition: 0.3s;
+        }
+
+        .cyber-btn:hover {
+            filter: brightness(1.2);
+            transform: scale(1.02);
+        }
+
+        .trash-btn {
+            background: #222;
+            color: #ff0055;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #333;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .trash-btn:hover {
+            background: #ff0055;
+            color: #fff;
+        }
+
+        #img-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 20000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="img-modal" onclick="this.style.display='none'"><img id="modal-src"
+            style="max-width:85%; max-height:85%; border-radius:15px; border:2px solid var(--p); box-shadow:0 0 50px var(--p);">
+    </div>
+
+    <div id="gate">
+        <div style="text-align:center;">
+            <h1 style="font-family:'Syncopate'; color:var(--p); font-size:20px; letter-spacing:5px;">RAIN ADMIN</h1>
+            <input type="password" id="pass" class="pro-in"
+                style="width:250px; text-align:center; margin-top:25px; letter-spacing:10px;" placeholder="••••">
+            <button class="cyber-btn" style="width:250px; margin-top:10px; font-size:11px;" onclick="auth()">SİSTEME
+                GİRİŞ YAP</button>
+        </div>
+    </div>
+
+    <div id="admin-app" style="display:none;">
+        <aside>
+            <div
+                style="font-family:'Syncopate'; color:var(--p); font-size:22px; text-align:center; margin-bottom:40px;">
+                RAIN</div>
+            <div class="nav-btn active" onclick="showModule('apps', this)"><i class="fa-solid fa-folder-open"></i>
+                BAŞVURULAR</div>
+            <div class="nav-btn" onclick="showModule('staff', this)"><i class="fa-solid fa-user-shield"></i> EKİP
+                AYARLARI</div>
+            <div class="nav-btn" onclick="showModule('settings', this)"><i class="fa-solid fa-gears"></i> SİSTEM
+                AYARLARI</div>
+            <div style="margin-top:auto;"><button class="cyber-btn" style="background:#111; width:100%;"
+                    onclick="location.reload()">GÜVENLİ ÇIKIŞ</button></div>
+        </aside>
+
+        <main>
+            <section id="mod-apps" class="module active">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px;">
+                    <h2 style="font-family:'Syncopate'; font-size:18px;">GELEN BAŞVURULAR</h2>
+                    <div id="radar" style="font-size:10px; color:#00ffaa; letter-spacing:2px;"><i
+                            class="fa-solid fa-satellite-dish"></i> RADAR AKTİF</div>
+                </div>
+                <div id="app-list"></div>
+            </section>
+
+            <section id="mod-settings" class="module" style="display:none;">
+                <h2 style="font-family:'Syncopate'; margin-bottom:30px;">SİSTEM YAPILANDIRMASI</h2>
+                <div class="box" style="max-width: 600px;">
+                    <label style="font-size:11px; color:var(--p); display:block; margin-bottom:8px;">WEBHOOK 1 (YENİ
+                        BAŞVURU)</label>
+                    <input type="text" id="wh1" class="pro-in">
+
+                    <label
+                        style="font-size:11px; color:#00ffaa; display:block; margin-bottom:8px; margin-top:15px;">WEBHOOK
+                        2 (SONUÇ + EVERYONE)</label>
+                    <input type="text" id="wh2" class="pro-in">
+
+                    <label style="font-size:11px; color:#888; display:block; margin-bottom:8px; margin-top:15px;">SİSTEM
+                        DUYURUSU</label>
+                    <input type="text" id="news" class="pro-in" placeholder="Ana sayfada görünecek duyuru metni...">
+
+                    <button class="cyber-btn" style="width:200px; margin-top:10px;" onclick="saveSettings()">AYARLARI
+                        KAYDET</button>
+                </div>
+                <div class="box" style="border-color:#333;">
+                    <button class="cyber-btn" style="background:#111; color:#555;"
+                        onclick="if(confirm('Tüm veritabanı silinsin mi?')){fetch('http://127.0.0.1:5000/api/database', {method:'DELETE'}).then(()=>location.reload());}">VERİLERİ
+                        SIFIRLA</button>
+                </div>
+            </section>
+
+            <section id="mod-staff" class="module" style="display:none;">
+                <h2 style="font-family:'Syncopate'; margin-bottom:30px;">EKİP YÖNETİMİ</h2>
+                <div class="box" style="max-width:500px;">
+                    <input type="text" id="st-name" class="pro-in" placeholder="Yetkili Adı">
+                    <input type="text" id="st-rank" class="pro-in" placeholder="Rütbe (Kurucu, Admin vb.)">
+                    
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:15px;">
+                        <div>
+                            <label style="font-size:11px; color:#888;">İsim Rengi</label>
+                            <input type="color" id="st-color" class="pro-in" value="#ff0055" style="height:45px; padding:5px; cursor:pointer;">
+                        </div>
+                        <div>
+                            <label style="font-size:11px; color:#888;">Özel Efekt</label>
+                            <select id="st-effect" class="pro-in" style="height:45px; cursor:pointer;">
+                                <option value="none">Normal (Efektsiz)</option>
+                                <option value="glow">Parlatma (Glow)</option>
+                                <option value="gradient">Gradient Renk</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <input type="file" id="st-file" class="pro-in" onchange="handleSt(this)">
+                    <button class="cyber-btn" onclick="addStaff()">EKİBE EKLE</button>
+                </div>
+                <div id="staff-admin-list"
+                    style="display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:15px;"></div>
+            </section>
+        </main>
+    </div>
+
+
+    <script>
+        let stImg = null;
+
+        function auth() {
+            if (btoa(document.getElementById('pass').value) === "cmFpbjIwMjY=") {
+                document.getElementById('gate').style.display = 'none';
+                document.getElementById('admin-app').style.display = 'grid';
+                loadServerData();
+                setInterval(loadServerData, 2000);
+            } else { alert("Şifre Hatalı!"); }
+        }
+
+        function showModule(m, btn) {
+            document.querySelectorAll('.module').forEach(x => x.style.display = 'none');
+            document.getElementById('mod-' + m).style.display = 'block';
+            document.querySelectorAll('.nav-btn').forEach(x => x.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        let lastDataString = "";
+        function loadServerData() {
+            fetch('http://127.0.0.1:5000/api/data').then(res => res.json()).then(data => {
+                const currentDataString = JSON.stringify(data);
+                if (currentDataString === lastDataString) return;
+                lastDataString = currentDataString;
+
+                document.getElementById('wh1').value = data.settings.webhook1 || '';
+                document.getElementById('wh2').value = data.settings.webhook2 || '';
+                document.getElementById('news').value = data.settings.news || '';
+
+                const appsList = data.applications.sort((a, b) => b.id - a.id);
+                document.getElementById('app-list').innerHTML = appsList.map(i => `
+                    <div class="app-card" style="border-left: 5px solid ${i.status == 'onay' ? '#00ffaa' : (i.status == 'red' ? '#ff0055' : '#ffcc00')}">
+                        <img src="${i.img || 'https://via.placeholder.com/180x120?text=YOK'}" class="app-img" onclick="viewImg(this.src)">
+                        <div>
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                                <div><b style="color:var(--p); font-size:20px;">${i.nick}</b> <span style="font-size:12px; color:#666;">| Yaş: ${i.age} | KDA: ${i.kda}</span></div>
+                                <span style="font-family:'Syncopate'; font-size:9px; color:#555;">ID: ${i.id}</span>
+                            </div>
+                            <small style="color:#888; display:block; margin-bottom:10px;">Discord: ${i.dc}</small>
+                            <div class="detail-item"><b>GEÇMİŞ EKİPLER:</b><br>${i.prev || 'Yok'}</div>
+                            <div class="detail-item"><b>NEDEN BİZ:</b><br>${i.why || 'Belirtilmedi'}</div>
+                            ${i.clip ? `<a href="${i.clip}" target="_blank" style="color:#00ffaa; display:inline-block; margin-top:12px; font-size:11px; font-weight:900; text-decoration:none; border-bottom:1px solid #00ffaa;">KLİBİ İNCELE <i class="fa-solid fa-play"></i></a>` : ''}
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:10px; justify-content:center;">
+                            <button class="cyber-btn" style="background:#00ffaa; color:#000;" onclick="updateApp('${i.id}', 'onay', '${i.nick}')">ONAYLA</button>
+                            <button class="cyber-btn" onclick="updateApp('${i.id}', 'red', '${i.nick}')">REDDET</button>
+                            <button class="trash-btn" onclick="deleteApp('${i.id}')"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    </div>
+                `).join('');
+
+                const staffList = data.staff;
+                document.getElementById('staff-admin-list').innerHTML = staffList.map(s => {
+                    let color = s.color || 'var(--p)';
+                    let stStyle = `color: ${color};`;
+                    if (s.effect === 'glow') stStyle += ` text-shadow: 0 0 10px ${color}, 0 0 5px ${color};`;
+                    else if (s.effect === 'gradient') stStyle = `background: linear-gradient(45deg, ${color}, #ffffff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block;`;
+                    
+                    return `
+                    <div style="padding:15px; background:rgba(255,255,255,0.02); border:1px solid #222; border-radius:15px; display:flex; align-items:center; gap:15px;">
+                        <img src="${s.img || 'https://via.placeholder.com/40'}" style="width:40px; height:40px; border-radius:10px; object-fit:cover;">
+                        <div style="flex:1"><b style="${stStyle}">${s.name}</b><br><small style="color:var(--p); font-size:9px;">${s.rank.toUpperCase()}</small></div>
+                        <i class="fa-solid fa-circle-xmark" style="color:#444; cursor:pointer;" onclick="delStaff('${s.id}')"></i>
+                    </div>`;
+                }).join('');
+            });
+        }
+
+        function updateApp(id, stat, nick) {
+            fetch('http://127.0.0.1:5000/api/applications/' + id, {
+                method: 'PUT', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: stat })
+            }).then(() => {
+                const wh2 = document.getElementById('wh2').value;
+                if (wh2) {
+                    fetch(wh2, {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            content: "@everyone",
+                            embeds: [{
+                                title: "BAŞVURU SONUÇLANDI",
+                                description: `**${nick}** adlı kullanıcının başvurusu incelendi.\n\nSonuç: **${stat === 'onay' ? 'KABUL EDİLDİ ✅' : 'REDDEDİLDİ ❌'}**`,
+                                color: stat == 'onay' ? 65280 : 16711680,
+                                footer: { text: "RAIN Command Center" },
+                                timestamp: new Date().toISOString()
+                            }]
+                        })
+                    });
+                }
+                loadServerData();
+            });
+        }
+
+        function deleteApp(id) {
+            if (confirm('Bu başvuruyu kalıcı olarak silmek istediğine emin misin?')) {
+                fetch('http://127.0.0.1:5000/api/applications/' + id, { method: 'DELETE' }).then(() => loadServerData());
+            }
+        }
+
+        function saveSettings() {
+            fetch('http://127.0.0.1:5000/api/settings', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    webhook1: document.getElementById('wh1').value,
+                    webhook2: document.getElementById('wh2').value,
+                    news: document.getElementById('news').value
+                })
+            }).then(() => alert("Sistem Ayarları Başarıyla Güncellendi!"));
+        }
+
+        function handleSt(i) { const r = new FileReader(); r.onload = e => stImg = e.target.result; r.readAsDataURL(i.files[0]); }
+        function addStaff() {
+            if (!document.getElementById('st-name').value) return alert("Yetkili Adı Bırakılamaz!");
+            fetch('http://127.0.0.1:5000/api/staff', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: document.getElementById('st-name').value,
+                    rank: document.getElementById('st-rank').value,
+                    color: document.getElementById('st-color').value,
+                    effect: document.getElementById('st-effect').value,
+                    img: stImg || ''
+                })
+            }).then(() => {
+                document.getElementById('st-name').value = '';
+                document.getElementById('st-rank').value = '';
+                document.getElementById('st-file').value = '';
+                document.getElementById('st-color').value = '#ff0055';
+                document.getElementById('st-effect').value = 'none';
+                stImg = null;
+                alert("Yetkili eklendi.");
+                loadServerData();
+            });
+        }
+        function delStaff(id) {
+            if (confirm('Bu yetkiliyi kalıcı olarak silmek istediğine emin misin?')) {
+                fetch('http://127.0.0.1:5000/api/staff/' + id, { method: 'DELETE' }).then(() => loadServerData());
+            }
+        }
+        function viewImg(s) { document.getElementById('modal-src').src = s; document.getElementById('img-modal').style.display = 'flex'; }
+    </script>
+</body>
+
+</html>
